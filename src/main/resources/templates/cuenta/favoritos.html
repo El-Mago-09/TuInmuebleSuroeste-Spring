@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Favoritos')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <h1 style="margin-top:24px">Mis favoritos</h1>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+    <th:block th:with="ids=${inmuebles.![idInmueble]}">
+        <div class="rejilla" th:if="${!inmuebles.isEmpty()}">
+            <th:block th:each="inmueble : ${inmuebles}"><article th:replace="~{fragmentos/plantilla :: tarjeta(${inmueble}, ${ids})}"></article></th:block>
+        </div>
+    </th:block>
+    <div class="vacio" th:if="${inmuebles.isEmpty()}">
+        <p><b>Todavía no ha guardado inmuebles.</b></p>
+        <p>Use el corazón ♡ de cada inmueble para guardarlo aquí.</p>
+        <a class="boton" th:href="@{/catalogo}">Ir al catálogo</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

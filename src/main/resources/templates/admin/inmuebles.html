@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Inmuebles')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div class="seccion-titulo" style="margin-top:24px">
+        <h1>Inmuebles</h1>
+        <a class="boton" th:href="@{/publicar}">Nuevo inmueble</a>
+    </div>
+    <nav th:replace="~{admin/subnav :: subnav('inmuebles')}"></nav>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+    <div class="tabla-scroll">
+        <table>
+            <thead><tr><th scope="col">Id</th><th scope="col">Título</th><th scope="col">Propietario</th>
+                <th scope="col">Municipio</th><th scope="col">Precio</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${inmuebles}">
+                <td th:text="${i.idInmueble}">1</td>
+                <td><a th:href="@{/inmuebles/{id}(id=${i.idInmueble})}" th:text="${i.titulo}">Casa</a></td>
+                <td th:text="${i.usuario.nombreCompleto}">Laura</td>
+                <td th:text="${i.municipio}">Jardín</td>
+                <td th:text="'$ ' + ${#numbers.formatDecimal(i.precio, 0, 'POINT', 0, 'COMMA')}">$</td>
+                <td>
+                    <!-- Cambio rápido de estado -->
+                    <form method="post" th:action="@{/admin/inmuebles/{id}/estado(id=${i.idInmueble})}" class="acciones">
+                        <label class="saltar" th:for="'estado' + ${i.idInmueble}">Estado</label>
+                        <select th:id="'estado' + ${i.idInmueble}" name="estado" style="min-width:130px">
+                            <option th:each="e : ${estados}" th:value="${e}" th:text="${e}" th:selected="${e == i.estado}">e</option>
+                        </select>
+                        <button class="boton borde pequeno" type="submit">Cambiar</button>
+                    </form>
+                </td>
+                <td class="acciones">
+                    <a class="boton borde pequeno" th:href="@{/publicar/{id}/editar(id=${i.idInmueble})}">Editar</a>
+                    <form method="post" th:action="@{/publicar/{id}/eliminar(id=${i.idInmueble})}"
+                          onsubmit="return confirm('¿Eliminar este inmueble?');">
+                        <button class="boton peligro pequeno" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

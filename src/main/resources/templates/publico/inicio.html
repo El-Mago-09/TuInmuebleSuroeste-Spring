@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Inicio')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido">
+    <section class="hero">
+        <div class="contenedor">
+            <h1>Encuentra tu lugar en el Suroeste Antioqueño</h1>
+            <p>Casas, apartamentos, fincas y lotes en venta y arriendo en Jardín, Jericó, Andes, Támesis y más municipios.</p>
+
+            <!-- Búsqueda rápida: envía por GET al catálogo -->
+            <form class="buscador" th:action="@{/catalogo}" method="get" role="search">
+                <div>
+                    <label for="texto">¿Qué busca?</label>
+                    <input id="texto" name="texto" type="search" maxlength="60" placeholder="Ej: casa con piscina">
+                </div>
+                <div>
+                    <label for="municipio">Municipio</label>
+                    <select id="municipio" name="municipio">
+                        <option value="">Todos</option>
+                        <option th:each="m : ${municipios}" th:value="${m}" th:text="${m}">Jardín</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tipo">Tipo</label>
+                    <select id="tipo" name="tipo">
+                        <option value="">Todos</option>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${#strings.capitalize(t)}">Casa</option>
+                    </select>
+                </div>
+                <button class="boton" type="submit">Buscar</button>
+            </form>
+        </div>
+    </section>
+
+    <div class="contenedor">
+        <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+        <section class="seccion">
+            <div class="seccion-titulo">
+                <div>
+                    <h2>Inmuebles disponibles</h2>
+                    <p>Las publicaciones más recientes.</p>
+                </div>
+                <a class="boton borde" th:href="@{/catalogo}">Ver todos</a>
+            </div>
+            <div class="rejilla" th:if="${!destacados.isEmpty()}">
+                <th:block th:each="inmueble : ${destacados}"><article th:replace="~{fragmentos/plantilla :: tarjeta(${inmueble}, ${favoritos})}"></article></th:block>
+            </div>
+            <p class="vacio" th:if="${destacados.isEmpty()}">Todavía no hay inmuebles disponibles.</p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Administración')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <h1 style="margin-top:24px">Panel de administración</h1>
+    <nav th:replace="~{admin/subnav :: subnav('panel')}"></nav>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+    <section class="indicadores" aria-label="Indicadores">
+        <div class="indicador"><span>Usuarios</span><b th:text="${totalUsuarios}">0</b></div>
+        <div class="indicador"><span>Inmuebles</span><b th:text="${totalInmuebles}">0</b></div>
+        <div class="indicador"><span>Solicitudes pendientes</span><b th:text="${pendientes}">0</b></div>
+        <div class="indicador"><span>Disponibles</span><b th:text="${inmueblesPorEstado['disponible']}">0</b></div>
+    </section>
+
+    <div class="detalle">
+        <section>
+            <h2>Últimas solicitudes</h2>
+            <div class="tabla-scroll">
+                <table>
+                    <thead><tr><th scope="col">#</th><th scope="col">Inmueble</th><th scope="col">Interesado</th><th scope="col">Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${ultimasSolicitudes}">
+                        <td th:text="${s.idSolicitud}">1</td>
+                        <td th:text="${s.inmueble.titulo}">Casa</td>
+                        <td th:text="${s.usuario.nombreCompleto}">Carlos</td>
+                        <td><span class="insignia" th:classappend="${s.estado}" th:text="${s.estado}">pendiente</span></td>
+                    </tr>
+                    <tr th:if="${ultimasSolicitudes.isEmpty()}"><td colspan="4">No hay solicitudes.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section>
+            <h2>Inmuebles por estado</h2>
+            <div class="tabla-scroll">
+                <table style="min-width:0">
+                    <tbody>
+                    <tr th:each="e : ${inmueblesPorEstado}">
+                        <td><span class="insignia" th:classappend="${e.key}" th:text="${e.key}">estado</span></td>
+                        <td th:text="${e.value}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

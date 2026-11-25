@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza(${inmueble.titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <p class="migas"><a th:href="@{/}">Inicio</a> / <a th:href="@{/catalogo}">Inmuebles</a> /
+        <span th:text="${inmueble.titulo}">Título</span></p>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+    <div class="detalle">
+        <section>
+            <div class="detalle-foto">
+                <img th:src="${inmueble.imagenUrl != null} ? ${inmueble.imagenUrl} : @{/img/logo.jpg}"
+                     th:alt="'Foto de ' + ${inmueble.titulo}">
+            </div>
+            <h1 style="margin-top:16px" th:text="${inmueble.titulo}">Título</h1>
+            <div class="acciones">
+                <span class="insignia" th:classappend="${inmueble.operacion}" th:text="${inmueble.operacion}">venta</span>
+                <span class="insignia" th:classappend="${inmueble.estado}" th:text="${inmueble.estado}">disponible</span>
+            </div>
+            <p class="precio" style="margin-top:12px">
+                <span th:text="'$ ' + ${#numbers.formatDecimal(inmueble.precio, 0, 'POINT', 0, 'COMMA')}">$ 0</span>
+                <small th:if="${inmueble.operacion == 'arriendo'}">/ mes</small>
+            </p>
+            <div class="datos">
+                <div class="dato"><span>Municipio</span><b th:text="${inmueble.municipio}">Jardín</b></div>
+                <div class="dato"><span>Tipo</span><b th:text="${inmueble.tipo}">casa</b></div>
+                <div class="dato"><span>Dirección</span><b th:text="${inmueble.direccion} ?: 'No indicada'">-</b></div>
+                <div class="dato"><span>Publicado</span>
+                    <b th:text="${inmueble.fechaPublicacion != null} ? ${#temporals.format(inmueble.fechaPublicacion, 'dd/MM/yyyy')} : '-'">-</b></div>
+            </div>
+            <h2>Descripción</h2>
+            <p th:text="${inmueble.descripcion} ?: 'Sin descripción.'">Descripción</p>
+        </section>
+
+        <aside>
+            <div class="panel">
+                <h2>¿Le interesa?</h2>
+                <p class="meta" th:text="'Publicado por ' + ${inmueble.usuario.nombreCompleto}">Publicado por</p>
+
+                <!-- El propietario ve las acciones de edición en vez del formulario -->
+                <div th:if="${esPropietario or (sesion != null and sesion.esAdministrador())}" class="acciones" style="margin:12px 0">
+                    <a class="boton secundario" th:href="@{/publicar/{id}/editar(id=${inmueble.idInmueble})}">Editar</a>
+                    <a class="boton borde" th:href="@{/mi-cuenta}">Ver solicitudes</a>
+                </div>
+
+                <th:block th:unless="${esPropietario}">
+                    <p th:if="${inmueble.estado != 'disponible'}" class="alerta error">
+                        Este inmueble no está disponible para nuevas solicitudes.</p>
+
+                    <form th:if="${sesion != null and inmueble.estado == 'disponible'}" class="formulario"
+                          th:action="@{/inmuebles/{id}/solicitar(id=${inmueble.idInmueble})}" method="post">
+                        <div>
+                            <label for="mensaje">Mensaje para el propietario</label>
+                            <textarea id="mensaje" name="mensaje" minlength="10" maxlength="500" required
+                                      placeholder="Ej: Me interesa, ¿puedo visitarlo el sábado?"
+                                      th:text="${mensajeEscrito}"></textarea>
+                            <span class="ayuda">Entre 10 y 500 caracteres.</span>
+                        </div>
+                        <button class="boton" type="submit">Solicitar información o visita</button>
+                    </form>
+
+                    <p th:if="${sesion == null}">
+                        <a class="boton" th:href="@{/ingresar(volver='/inmuebles/' + ${inmueble.idInmueble})}">Ingrese para solicitar una visita</a>
+                    </p>
+
+                    <form th:if="${sesion != null}" style="margin-top:10px" method="post"
+                          th:action="@{/favoritos/{id}(id=${inmueble.idInmueble})}">
+                        <button class="boton borde" type="submit"
+                                th:text="${esFavorito} ? '♥ Quitar de favoritos' : '♡ Guardar en favoritos'">Guardar</button>
+                    </form>
+                </th:block>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

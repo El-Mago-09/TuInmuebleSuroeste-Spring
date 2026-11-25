@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza(${inmueble.idInmueble == null} ? 'Publicar inmueble' : 'Editar inmueble')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div class="panel" style="max-width:820px;margin:24px auto">
+        <h1 th:text="${inmueble.idInmueble == null} ? 'Publicar inmueble' : 'Editar inmueble'">Publicar inmueble</h1>
+        <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+        <form class="formulario" th:action="@{/publicar/guardar}" th:object="${inmueble}" method="post" novalidate>
+            <div class="alerta error" th:if="${#fields.hasErrors('*')}">
+                <b>Revise los siguientes datos:</b>
+                <ul><li th:each="e : ${#fields.allErrors()}" th:text="${e}">error</li></ul>
+            </div>
+            <input type="hidden" th:field="*{idInmueble}">
+
+            <!-- Solo el administrador puede elegir el propietario -->
+            <div th:if="${propietarios != null}">
+                <label for="idPropietario">Propietario</label>
+                <select id="idPropietario" name="idPropietario">
+                    <option th:each="p : ${propietarios}" th:value="${p.idUsuario}"
+                            th:text="${p.nombreCompleto} + ' (' + ${p.correo} + ')'"
+                            th:selected="${p.idUsuario == idPropietario}">Propietario</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="titulo">Título</label>
+                <input id="titulo" th:field="*{titulo}" maxlength="150" th:errorclass="invalido"
+                       placeholder="Ej: Casa campestre con vista al río">
+                <span class="error-campo" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></span>
+            </div>
+            <div class="fila-2">
+                <div>
+                    <label for="tipo">Tipo</label>
+                    <select id="tipo" th:field="*{tipo}" th:errorclass="invalido">
+                        <option value="">Seleccione…</option>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${#strings.capitalize(t)}">Casa</option>
+                    </select>
+                    <span class="error-campo" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></span>
+                </div>
+                <div>
+                    <label for="operacion">Operación</label>
+                    <select id="operacion" th:field="*{operacion}" th:errorclass="invalido">
+                        <option value="">Seleccione…</option>
+                        <option th:each="o : ${operaciones}" th:value="${o}" th:text="${#strings.capitalize(o)}">Venta</option>
+                    </select>
+                    <span class="error-campo" th:if="${#fields.hasErrors('operacion')}" th:errors="*{operacion}"></span>
+                </div>
+            </div>
+            <div class="fila-2">
+                <div>
+                    <label for="precio">Precio (COP)</label>
+                    <input id="precio" th:field="*{precio}" inputmode="decimal" maxlength="13" th:errorclass="invalido"
+                           placeholder="Ej: 450000000">
+                    <span class="error-campo" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></span>
+                    <span class="ayuda">Solo números, sin puntos.</span>
+                </div>
+                <div>
+                    <label for="estado">Estado</label>
+                    <select id="estado" th:field="*{estado}" th:errorclass="invalido">
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${#strings.capitalize(e)}">Disponible</option>
+                    </select>
+                    <span class="error-campo" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></span>
+                </div>
+            </div>
+            <div class="fila-2">
+                <div>
+                    <label for="municipio">Municipio</label>
+                    <input id="municipio" th:field="*{municipio}" maxlength="100" th:errorclass="invalido"
+                           placeholder="Ej: Jardín">
+                    <span class="error-campo" th:if="${#fields.hasErrors('municipio')}" th:errors="*{municipio}"></span>
+                </div>
+                <div>
+                    <label for="direccion">Dirección <span class="opcional">(opcional)</span></label>
+                    <input id="direccion" th:field="*{direccion}" maxlength="200" th:errorclass="invalido">
+                    <span class="error-campo" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></span>
+                </div>
+            </div>
+            <div>
+                <label for="imagenUrl">URL de la foto <span class="opcional">(opcional)</span></label>
+                <input id="imagenUrl" type="url" th:field="*{imagenUrl}" maxlength="300" th:errorclass="invalido"
+                       placeholder="https://…">
+                <span class="error-campo" th:if="${#fields.hasErrors('imagenUrl')}" th:errors="*{imagenUrl}"></span>
+            </div>
+            <div>
+                <label for="descripcion">Descripción <span class="opcional">(opcional)</span></label>
+                <textarea id="descripcion" th:field="*{descripcion}" maxlength="1000" th:errorclass="invalido"></textarea>
+                <span class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit" th:text="${inmueble.idInmueble == null} ? 'Publicar' : 'Guardar cambios'">Publicar</button>
+                <a class="boton borde" th:href="@{/mi-cuenta}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

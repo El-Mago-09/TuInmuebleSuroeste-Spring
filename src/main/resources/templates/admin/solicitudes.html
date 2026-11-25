@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Solicitudes')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <h1 style="margin-top:24px">Solicitudes</h1>
+    <nav th:replace="~{admin/subnav :: subnav('solicitudes')}"></nav>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+    <div class="tabla-scroll">
+        <table>
+            <thead><tr><th scope="col">#</th><th scope="col">Fecha</th><th scope="col">Inmueble</th><th scope="col">Interesado</th>
+                <th scope="col">Mensaje</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${solicitudes}">
+                <td th:text="${s.idSolicitud}">1</td>
+                <td th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy')}">fecha</td>
+                <td th:text="${s.inmueble.titulo}">Casa</td>
+                <td th:text="${s.usuario.nombreCompleto}">Carlos</td>
+                <td th:text="${s.mensaje}">Mensaje</td>
+                <td><span class="insignia" th:classappend="${s.estado}" th:text="${s.estado}">pendiente</span></td>
+                <td class="acciones">
+                    <th:block th:if="${s.estado == 'pendiente'}">
+                        <form method="post" th:action="@{/admin/solicitudes/{id}/responder(id=${s.idSolicitud})}">
+                            <input type="hidden" name="estado" value="aprobada">
+                            <button class="boton pequeno" type="submit">Aprobar</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/solicitudes/{id}/responder(id=${s.idSolicitud})}">
+                            <input type="hidden" name="estado" value="rechazada">
+                            <button class="boton borde pequeno" type="submit">Rechazar</button>
+                        </form>
+                    </th:block>
+                    <form method="post" th:action="@{/admin/solicitudes/{id}/eliminar(id=${s.idSolicitud})}"
+                          onsubmit="return confirm('¿Eliminar esta solicitud?');">
+                        <button class="boton peligro pequeno" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${solicitudes.isEmpty()}"><td colspan="7">No hay solicitudes.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

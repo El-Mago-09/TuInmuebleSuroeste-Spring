@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Página de error: la usan ManejadorErrores (404/400) y Spring Boot para cualquier otro error -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Error')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div class="panel angosto" style="text-align:center">
+        <h1 th:text="${titulo} ?: (${status == 404} ? 'Página no encontrada' : (${status == 403} ? 'Acceso denegado' : 'Ocurrió un error'))">Error</h1>
+        <p th:text="${mensaje} ?: (${status == 403} ? 'Esta sección es solo para administradores.' : 'No pudimos completar la operación.')">Detalle</p>
+        <p class="meta" th:if="${status}" th:text="'Código ' + ${status}"></p>
+        <div class="acciones" style="justify-content:center">
+            <a class="boton" th:href="@{/}">Ir al inicio</a>
+            <a class="boton borde" th:href="@{/catalogo}">Ver inmuebles</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

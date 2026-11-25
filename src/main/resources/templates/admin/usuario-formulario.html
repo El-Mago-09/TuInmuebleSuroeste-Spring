@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza(${usuario.idUsuario == null} ? 'Nuevo usuario' : 'Editar usuario')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div class="panel" style="max-width:640px;margin:24px auto">
+        <h1 th:text="${usuario.idUsuario == null} ? 'Nuevo usuario' : 'Editar usuario'">Usuario</h1>
+        <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+        <form class="formulario" th:action="@{/admin/usuarios/guardar}" th:object="${usuario}" method="post" novalidate>
+            <input type="hidden" th:field="*{idUsuario}">
+            <div class="fila-2">
+                <div>
+                    <label for="nombre">Nombre</label>
+                    <input id="nombre" th:field="*{nombre}" maxlength="100" th:errorclass="invalido">
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+                <div>
+                    <label for="apellido">Apellido</label>
+                    <input id="apellido" th:field="*{apellido}" maxlength="100" th:errorclass="invalido">
+                    <span class="error-campo" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></span>
+                </div>
+            </div>
+            <div>
+                <label for="correo">Correo</label>
+                <input id="correo" type="email" th:field="*{correo}" maxlength="150" th:errorclass="invalido">
+                <span class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+            </div>
+            <div class="fila-2">
+                <div>
+                    <label for="telefono">Teléfono <span class="opcional">(opcional)</span></label>
+                    <input id="telefono" th:field="*{telefono}" maxlength="10" inputmode="numeric" th:errorclass="invalido">
+                    <span class="error-campo" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+                </div>
+                <div>
+                    <label for="rol">Rol</label>
+                    <select id="rol" th:field="*{rol}" th:errorclass="invalido">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${#strings.capitalize(r)}">cliente</option>
+                    </select>
+                    <span class="error-campo" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></span>
+                </div>
+            </div>
+            <div>
+                <label for="clave">Contraseña
+                    <span class="opcional" th:if="${usuario.idUsuario != null}">(déjela vacía para no cambiarla)</span></label>
+                <input id="clave" name="clave" type="password" maxlength="64" autocomplete="new-password">
+                <span class="ayuda">Mínimo 8 caracteres, con letras y números.</span>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit">Guardar</button>
+                <a class="boton borde" th:href="@{/admin/usuarios}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

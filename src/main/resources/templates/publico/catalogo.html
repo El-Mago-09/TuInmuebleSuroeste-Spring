@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Catálogo')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <p class="migas"><a th:href="@{/}">Inicio</a> / Inmuebles</p>
+    <h1>Catálogo de inmuebles</h1>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+    <div class="alerta error" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}"></div>
+
+    <div class="catalogo">
+        <!-- Filtros: todos opcionales, se envían por GET para poder compartir la URL -->
+        <form class="filtros" th:action="@{/catalogo}" method="get" aria-label="Filtros">
+            <h2>Filtrar</h2>
+            <div>
+                <label for="texto">Palabra clave</label>
+                <input id="texto" name="texto" type="search" maxlength="60" th:value="${filtro.texto()}">
+            </div>
+            <div>
+                <label for="municipio">Municipio</label>
+                <select id="municipio" name="municipio">
+                    <option value="">Todos</option>
+                    <option th:each="m : ${municipios}" th:value="${m}" th:text="${m}"
+                            th:selected="${m == filtro.municipio()}">Jardín</option>
+                </select>
+            </div>
+            <div>
+                <label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo">
+                    <option value="">Todos</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${#strings.capitalize(t)}"
+                            th:selected="${t == filtro.tipo()}">Casa</option>
+                </select>
+            </div>
+            <div>
+                <label for="operacion">Operación</label>
+                <select id="operacion" name="operacion">
+                    <option value="">Venta y arriendo</option>
+                    <option th:each="o : ${operaciones}" th:value="${o}" th:text="${#strings.capitalize(o)}"
+                            th:selected="${o == filtro.operacion()}">Venta</option>
+                </select>
+            </div>
+            <div>
+                <label for="precioMaximo">Precio máximo (COP)</label>
+                <input id="precioMaximo" name="precioMaximo" inputmode="numeric" maxlength="15"
+                       placeholder="Ej: 500000000" th:value="${precioMaximo}">
+            </div>
+            <label class="casilla"><input type="checkbox" name="soloDisponibles" value="true"
+                                          th:checked="${filtro.soloDisponibles()}"> Solo disponibles</label>
+            <div class="acciones">
+                <button class="boton" type="submit">Aplicar</button>
+                <a class="boton borde" th:href="@{/catalogo}">Limpiar</a>
+            </div>
+        </form>
+
+        <section aria-live="polite">
+            <p class="contador" th:text="${inmuebles.size()} + ' inmueble(s) encontrado(s)'">0</p>
+            <div class="rejilla" th:if="${!inmuebles.isEmpty()}">
+                <th:block th:each="inmueble : ${inmuebles}"><article th:replace="~{fragmentos/plantilla :: tarjeta(${inmueble}, ${favoritos})}"></article></th:block>
+            </div>
+            <div class="vacio" th:if="${inmuebles.isEmpty()}">
+                <p><b>No encontramos inmuebles con esos filtros.</b></p>
+                <a class="boton borde" th:href="@{/catalogo}">Ver todos los inmuebles</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

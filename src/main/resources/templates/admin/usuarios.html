@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Usuarios')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div class="seccion-titulo" style="margin-top:24px">
+        <h1>Usuarios</h1>
+        <a class="boton" th:href="@{/admin/usuarios/nuevo}">Nuevo usuario</a>
+    </div>
+    <nav th:replace="~{admin/subnav :: subnav('usuarios')}"></nav>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+    <div class="tabla-scroll">
+        <table>
+            <thead><tr><th scope="col">Id</th><th scope="col">Nombre</th><th scope="col">Correo</th>
+                <th scope="col">Teléfono</th><th scope="col">Rol</th><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.idUsuario}">1</td>
+                <td th:text="${u.nombreCompleto}">Nombre</td>
+                <td th:text="${u.correo}">correo</td>
+                <td th:text="${u.telefono} ?: '-'">tel</td>
+                <td><span class="insignia" th:classappend="${u.rol}" th:text="${u.rol}">cliente</span></td>
+                <td th:text="${u.fechaRegistro != null} ? ${#temporals.format(u.fechaRegistro, 'dd/MM/yyyy')} : '-'">fecha</td>
+                <td class="acciones">
+                    <a class="boton borde pequeno" th:href="@{/admin/usuarios/{id}/editar(id=${u.idUsuario})}">Editar</a>
+                    <form method="post" th:action="@{/admin/usuarios/{id}/eliminar(id=${u.idUsuario})}"
+                          onsubmit="return confirm('¿Eliminar este usuario?');">
+                        <button class="boton peligro pequeno" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

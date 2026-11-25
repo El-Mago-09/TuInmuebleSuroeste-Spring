@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Submenú del área administrativa. Parámetro: sección activa -->
+<nav th:fragment="subnav(activo)" class="subnav" aria-label="Administración">
+    <a th:href="@{/admin}" th:classappend="${activo == 'panel'} ? 'activo'">Panel</a>
+    <a th:href="@{/admin/usuarios}" th:classappend="${activo == 'usuarios'} ? 'activo'">Usuarios</a>
+    <a th:href="@{/admin/inmuebles}" th:classappend="${activo == 'inmuebles'} ? 'activo'">Inmuebles</a>
+    <a th:href="@{/admin/solicitudes}" th:classappend="${activo == 'solicitudes'} ? 'activo'">Solicitudes</a>
+</nav>
+</body>
+</html>

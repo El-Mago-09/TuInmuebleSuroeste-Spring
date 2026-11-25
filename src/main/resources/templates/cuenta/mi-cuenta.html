@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Mi cuenta')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div class="seccion-titulo" style="margin-top:24px">
+        <div>
+            <h1 th:text="'Mi cuenta: ' + ${usuario.nombreCompleto}">Mi cuenta</h1>
+            <p class="meta" th:text="${usuario.correo} + ' · rol ' + ${usuario.rol}">correo</p>
+        </div>
+        <a class="boton" th:href="@{/publicar}">Publicar inmueble</a>
+    </div>
+    <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+    <!-- Mis inmuebles publicados -->
+    <section class="seccion">
+        <h2 th:text="'Mis inmuebles (' + ${misInmuebles.size()} + ')'">Mis inmuebles</h2>
+        <div class="tabla-scroll" th:if="${!misInmuebles.isEmpty()}">
+            <table>
+                <thead><tr><th scope="col">Inmueble</th><th scope="col">Municipio</th><th scope="col">Precio</th>
+                    <th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${misInmuebles}">
+                    <td><a th:href="@{/inmuebles/{id}(id=${i.idInmueble})}" th:text="${i.titulo}">Casa</a></td>
+                    <td th:text="${i.municipio}">Jardín</td>
+                    <td th:text="'$ ' + ${#numbers.formatDecimal(i.precio, 0, 'POINT', 0, 'COMMA')}">$</td>
+                    <td><span class="insignia" th:classappend="${i.estado}" th:text="${i.estado}">disponible</span></td>
+                    <td class="acciones">
+                        <a class="boton borde pequeno" th:href="@{/publicar/{id}/editar(id=${i.idInmueble})}">Editar</a>
+                        <form method="post" th:action="@{/publicar/{id}/eliminar(id=${i.idInmueble})}"
+                              onsubmit="return confirm('¿Eliminar este inmueble? No se puede deshacer.');">
+                            <button class="boton peligro pequeno" type="submit">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="vacio" th:if="${misInmuebles.isEmpty()}">Aún no ha publicado inmuebles.</p>
+    </section>
+
+    <!-- Solicitudes recibidas sobre mis inmuebles: el propietario las aprueba o rechaza -->
+    <section class="seccion" id="recibidas">
+        <h2 th:text="'Solicitudes recibidas (' + ${recibidas.size()} + ')'">Recibidas</h2>
+        <div class="tabla-scroll" th:if="${!recibidas.isEmpty()}">
+            <table>
+                <thead><tr><th scope="col">#</th><th scope="col">Inmueble</th><th scope="col">Interesado</th>
+                    <th scope="col">Mensaje</th><th scope="col">Estado</th><th scope="col">Responder</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${recibidas}">
+                    <td th:text="${s.idSolicitud}">1</td>
+                    <td th:text="${s.inmueble.titulo}">Casa</td>
+                    <td th:text="${s.usuario.nombreCompleto}">Carlos</td>
+                    <td th:text="${s.mensaje}">Mensaje</td>
+                    <td><span class="insignia" th:classappend="${s.estado}" th:text="${s.estado}">pendiente</span></td>
+                    <td class="acciones">
+                        <th:block th:if="${s.estado == 'pendiente'}">
+                            <form method="post" th:action="@{/mi-cuenta/solicitudes/{id}/responder(id=${s.idSolicitud})}">
+                                <input type="hidden" name="estado" value="aprobada">
+                                <button class="boton pequeno" type="submit">Aprobar</button>
+                            </form>
+                            <form method="post" th:action="@{/mi-cuenta/solicitudes/{id}/responder(id=${s.idSolicitud})}">
+                                <input type="hidden" name="estado" value="rechazada">
+                                <button class="boton borde pequeno" type="submit">Rechazar</button>
+                            </form>
+                        </th:block>
+                        <span th:unless="${s.estado == 'pendiente'}" class="meta">Respondida</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="vacio" th:if="${recibidas.isEmpty()}">No tiene solicitudes sobre sus inmuebles.</p>
+    </section>
+
+    <!-- Solicitudes que yo envié -->
+    <section class="seccion">
+        <h2 th:text="'Solicitudes enviadas (' + ${enviadas.size()} + ')'">Enviadas</h2>
+        <div class="tabla-scroll" th:if="${!enviadas.isEmpty()}">
+            <table>
+                <thead><tr><th scope="col">#</th><th scope="col">Inmueble</th><th scope="col">Fecha</th>
+                    <th scope="col">Mensaje</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${enviadas}">
+                    <td th:text="${s.idSolicitud}">1</td>
+                    <td><a th:href="@{/inmuebles/{id}(id=${s.inmueble.idInmueble})}" th:text="${s.inmueble.titulo}">Casa</a></td>
+                    <td th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td th:text="${s.mensaje}">Mensaje</td>
+                    <td><span class="insignia" th:classappend="${s.estado}" th:text="${s.estado}">pendiente</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="vacio" th:if="${enviadas.isEmpty()}">No ha enviado solicitudes. <a th:href="@{/catalogo}">Explore el catálogo</a>.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Fragmentos reutilizables: se incluyen en todas las páginas con th:replace -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- <head> común. Parámetro: título de la página -->
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | Tu Inmueble Suroeste'">Tu Inmueble Suroeste</title>
+    <link rel="icon" th:href="@{/img/logo.jpg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<!-- Encabezado con menú según el usuario en sesión -->
+<header th:fragment="encabezado" class="encabezado">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="contenedor">
+        <a class="logo" th:href="@{/}"><img th:src="@{/img/logo.jpg}" alt="Tu Inmueble Suroeste - Inicio" width="124" height="60"></a>
+        <nav class="menu" aria-label="Menú principal">
+            <a th:href="@{/}" th:classappend="${rutaActual == '/'} ? 'activo'">Inicio</a>
+            <a th:href="@{/catalogo}" th:classappend="${rutaActual != null and rutaActual.startsWith('/catalogo')} ? 'activo'">Inmuebles</a>
+            <th:block th:if="${sesion != null}">
+                <a th:href="@{/favoritos}" th:classappend="${rutaActual == '/favoritos'} ? 'activo'">Favoritos</a>
+                <a th:href="@{/mi-cuenta}" th:classappend="${rutaActual == '/mi-cuenta'} ? 'activo'">Mi cuenta</a>
+                <a th:if="${sesion.esAdministrador()}" th:href="@{/admin}"
+                   th:classappend="${rutaActual != null and rutaActual.startsWith('/admin')} ? 'activo'">Administración</a>
+                <span class="usuario-chip" th:text="'Hola, ' + ${sesion.nombre()}">Hola</span>
+                <form th:action="@{/salir}" method="post"><button type="submit">Salir</button></form>
+            </th:block>
+            <th:block th:if="${sesion == null}">
+                <a th:href="@{/ingresar}" th:classappend="${rutaActual == '/ingresar'} ? 'activo'">Ingresar</a>
+                <a th:href="@{/registro}" th:classappend="${rutaActual == '/registro'} ? 'activo'">Crear cuenta</a>
+            </th:block>
+            <a class="boton pequeno" th:href="@{/publicar}">Publicar inmueble</a>
+        </nav>
+    </div>
+</header>
+
+<!-- Mensajes de éxito / error que llegan después de una redirección (flash) -->
+<div th:fragment="alertas">
+    <div class="alerta exito" role="status" th:if="${exito}" th:text="${exito}">Éxito</div>
+    <div class="alerta error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+    <div class="alerta error" role="alert" th:if="${errorNegocio}" th:text="${errorNegocio}">Error</div>
+</div>
+
+<!-- Tarjeta de inmueble. Parámetros: el inmueble y el conjunto de ids favoritos -->
+<article th:fragment="tarjeta(inmueble, favoritos)" class="tarjeta">
+    <div class="tarjeta-foto">
+        <img th:src="${inmueble.imagenUrl != null} ? ${inmueble.imagenUrl} : @{/img/logo.jpg}"
+             th:alt="'Foto de ' + ${inmueble.titulo}" loading="lazy">
+        <div class="insignias">
+            <span class="insignia" th:classappend="${inmueble.operacion}" th:text="${inmueble.operacion}">venta</span>
+            <span class="insignia" th:if="${inmueble.estado != 'disponible'}"
+                  th:classappend="${inmueble.estado}" th:text="${inmueble.estado}">estado</span>
+        </div>
+        <form th:if="${sesion != null}" class="favorito-form" method="post"
+              th:action="@{/favoritos/{id}(id=${inmueble.idInmueble})}">
+            <button type="submit" class="favorito-btn"
+                    th:attr="aria-label=${favoritos.contains(inmueble.idInmueble)} ? 'Quitar de favoritos' : 'Guardar en favoritos'"
+                    th:text="${favoritos.contains(inmueble.idInmueble)} ? '♥' : '♡'">♡</button>
+        </form>
+    </div>
+    <div class="tarjeta-cuerpo">
+        <p class="meta" th:text="${inmueble.municipio} + ' · ' + ${#strings.capitalize(inmueble.tipo)}">Municipio · tipo</p>
+        <h3><a th:href="@{/inmuebles/{id}(id=${inmueble.idInmueble})}" th:text="${inmueble.titulo}">Título</a></h3>
+        <p class="precio">
+            <span th:text="'$ ' + ${#numbers.formatDecimal(inmueble.precio, 0, 'POINT', 0, 'COMMA')}">$ 0</span>
+            <small th:if="${inmueble.operacion == 'arriendo'}">/ mes</small>
+        </p>
+    </div>
+</article>
+
+<!-- Pie de página -->
+<footer th:fragment="pie" class="pie">
+    <div class="contenedor">
+        <b>Tu Inmueble Suroeste</b>
+        <span>Inmuebles en venta y arriendo en el Suroeste Antioqueño.</span>
+        <span>Proyecto formativo SENA · Análisis y Desarrollo de Software · Ficha 3336217 ·
+            <a th:href="@{/api/inmuebles}">API REST</a></span>
+    </div>
+</footer>
+
+</body>
+</html>

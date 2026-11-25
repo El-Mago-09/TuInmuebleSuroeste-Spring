@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Crear cuenta')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+
+<main id="contenido" class="contenedor">
+    <div class="panel angosto">
+        <h1>Crear cuenta</h1>
+        <p class="meta">Regístrese para guardar favoritos, solicitar visitas y publicar inmuebles.</p>
+        <div th:replace="~{fragmentos/plantilla :: alertas}"></div>
+
+        <!-- novalidate: se dejan ver las validaciones del servidor (Bean Validation) -->
+        <form class="formulario" th:action="@{/registro}" th:object="${usuario}" method="post" novalidate>
+            <div class="alerta error" th:if="${#fields.hasErrors('*')}">
+                Revise los campos marcados.
+            </div>
+            <div class="fila-2">
+                <div>
+                    <label for="nombre">Nombre</label>
+                    <input id="nombre" th:field="*{nombre}" maxlength="100" autocomplete="given-name"
+                           th:errorclass="invalido">
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+                <div>
+                    <label for="apellido">Apellido</label>
+                    <input id="apellido" th:field="*{apellido}" maxlength="100" autocomplete="family-name"
+                           th:errorclass="invalido">
+                    <span class="error-campo" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></span>
+                </div>
+            </div>
+            <div>
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" type="email" th:field="*{correo}" maxlength="150" autocomplete="email"
+                       th:errorclass="invalido">
+                <span class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+            </div>
+            <div>
+                <label for="telefono">Teléfono <span class="opcional">(opcional)</span></label>
+                <input id="telefono" type="tel" th:field="*{telefono}" maxlength="10" inputmode="numeric"
+                       autocomplete="tel" th:errorclass="invalido">
+                <span class="error-campo" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+            </div>
+            <div class="fila-2">
+                <div>
+                    <label for="clave">Contraseña</label>
+                    <input id="clave" name="clave" type="password" autocomplete="new-password" maxlength="64">
+                    <span class="ayuda">Mínimo 8 caracteres, con letras y números.</span>
+                </div>
+                <div>
+                    <label for="confirmarClave">Confirmar contraseña</label>
+                    <input id="confirmarClave" name="confirmarClave" type="password" autocomplete="new-password" maxlength="64">
+                </div>
+            </div>
+            <button class="boton" type="submit">Crear cuenta</button>
+            <p class="meta">¿Ya tiene cuenta? <a th:href="@{/ingresar}">Ingrese aquí</a></p>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>
