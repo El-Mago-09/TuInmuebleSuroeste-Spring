@@ -43,7 +43,8 @@ public class Usuario {
     private String apellido;
 
     @NotBlank(message = "El correo es obligatorio.")
-    @Email(message = "El correo no tiene un formato válido.")
+    // Además del formato básico, exige un dominio con extensión (ej. .com, .co): rechaza "ana@correo".
+    @Email(regexp = "^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)*\\.[A-Za-z]{2,}$", message = "El correo no tiene un formato válido.")
     @Size(max = 150, message = "El correo admite máximo 150 caracteres.")
     @Column(nullable = false, unique = true, length = 150)
     private String correo;
