@@ -13,7 +13,7 @@ Plataforma inmobiliaria para publicar, consultar y gestionar inmuebles en venta 
 | Java "puro": Servlets, JSP, JDBC y DAO escritos a mano | **Framework Spring Boot 4** (Spring MVC, Spring Data JPA, Bean Validation) |
 | Un solo módulo: CRUD de la tabla `inmuebles` | **5 módulos**: usuarios y autenticación, inmuebles, solicitudes, favoritos y administración |
 | Solo páginas web | **API REST (JSON)** probada con Postman, **más** interfaz web que se adapta al celular |
-| Pruebas manuales | **18 pruebas automáticas** (JUnit + MockMvc) y una colección de Postman con 43 peticiones |
+| Pruebas manuales | **30 pruebas automáticas** (JUnit + MockMvc) y una colección de Postman con 43 peticiones |
 
 ## Tecnologías
 
@@ -92,7 +92,7 @@ TuInmuebleSuroeste-Spring/
 
 ### Reglas de negocio implementadas
 
-* El correo no se repite (sin importar mayúsculas). La contraseña tiene mínimo 8 caracteres con letras y números y se guarda cifrada (BCrypt); nunca sale en el JSON.
+* El correo debe tener formato válido con dominio (ej. `@ejemplo.com`) y no se repite (sin importar mayúsculas). La contraseña tiene mínimo 8 caracteres con letras y números y se guarda cifrada (BCrypt); nunca sale en el JSON.
 * El registro público siempre crea rol **cliente**, aunque se envíe otro rol.
 * Solo el propietario o un administrador editan o eliminan un inmueble.
 * No se solicita un inmueble propio, ni uno que no esté *disponible*, ni se duplica una solicitud pendiente.
@@ -163,7 +163,8 @@ Las crea `sql/03_ajustes_spring.sql`. Son solo para pruebas.
 
 ## Pruebas
 
-* **Automáticas:** `mvnw.cmd test` corre 18 pruebas sobre una base H2 en memoria, sin tocar MySQL:
+* **Automáticas:** `mvnw.cmd test` corre 30 pruebas sobre una base H2 en memoria, sin tocar MySQL:
+  * `ValidacionesTest`: validaciones de campos: obligatorios, correo, textos, números, longitudes y caracteres especiales (12 pruebas).
   * `ServiciosTest`: reglas de negocio (11 pruebas).
   * `ApiTest`: códigos HTTP, validaciones y permisos (6 pruebas).
   * Arranque del contexto (1 prueba).
