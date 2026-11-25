@@ -1,0 +1,4 @@
+# Copie este archivo como config/application.properties y escriba la contraseña
+# del usuario de MySQL creado con sql/00_crear_usuario_app.sql
+spring.datasource.username=tuinmueble_app
+spring.datasource.password=ESCRIBA_AQUI_LA_CONTRASENA
